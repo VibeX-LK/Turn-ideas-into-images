@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1020">
+  <title>AI Image Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="ambient ambient-a"></div>
+  <div class="ambient ambient-b"></div>
+
+  <div class="app-shell">
+    <header class="topbar">
+      <div class="brand">
+        <div class="brand-mark">✦</div>
+        <div>
+          <strong>AI Image Studio</strong>
+          <span>Pollinations powered</span>
+        </div>
+      </div>
+      <div class="top-actions">
+        <span id="auth-status" class="status-pill">Not connected</span>
+        <button id="connect-btn" class="btn btn-primary">Connect Pollinations</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <section class="panel controls-panel">
+        <div class="panel-heading">
+          <div>
+            <span class="eyebrow">CREATE</span>
+            <h1>Turn ideas into images</h1>
+            <p>Use your own API key or let users authorize their own Pollinations balance.</p>
+          </div>
+        </div>
+
+        <div class="auth-card">
+          <div class="auth-row">
+            <div>
+              <strong>Generation access</strong>
+              <small id="auth-help">BYOP is recommended for public websites.</small>
+            </div>
+            <button id="key-mode-btn" class="text-btn">Use API key</button>
+          </div>
+          <div id="key-box" class="key-box hidden">
+            <input id="api-key" type="password" autocomplete="off" placeholder="sk_... or pk_...">
+            <button id="save-key-btn" class="btn btn-secondary">Use Key</button>
+            <button id="clear-key-btn" class="icon-btn" title="Clear key">×</button>
+            <small>Never publish an <code>sk_</code> secret key in your website source. Use BYOP for production.</small>
+          </div>
+        </div>
+
+        <div class="field">
+          <div class="field-label-row">
+            <label for="prompt-input">Prompt</label>
+            <button id="random-btn" class="text-btn">🎲 Random</button>
+          </div>
+          <textarea id="prompt-input" maxlength="2000" placeholder="A futuristic car driving through a neon city at night, cinematic lighting..."></textarea>
+          <div class="field-footer"><span>Be descriptive for better results.</span><span id="char-count">0 / 2000</span></div>
+        </div>
+
+        <div class="quick-prompts">
+          <button data-prompt="A luxury sports car in a futuristic neon city, cinematic photography">Cinematic</button>
+          <button data-prompt="A beautiful tropical beach at sunset, photorealistic, ultra detailed">Landscape</button>
+          <button data-prompt="A magical dragon flying over floating islands, fantasy concept art">Fantasy</button>
+          <button data-prompt="A professional studio portrait, soft lighting, realistic skin texture">Portrait</button>
+        </div>
+
+        <div class="form-grid">
+          <div class="field">
+            <label for="model-select">AI Model</label>
+            <select id="model-select">
+              <option value="zimage">Z-Image — Fast</option>
+              <option value="flux">FLUX — Quality</option>
+              <option value="gptimage">GPT Image</option>
+              <option value="kontext">Kontext — Edit capable</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="aspect-ratio">Image Size</label>
+            <select id="aspect-ratio">
+              <option value="1024x1024">Square · 1024×1024</option>
+              <option value="1280x720">Landscape · 1280×720</option>
+              <option value="720x1280">Portrait · 720×1280</option>
+              <option value="1536x1024">Wide · 1536×1024</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="style-select">Style</label>
+            <select id="style-select">
+              <option value="none">Natural</option>
+              <option value="photorealistic">Photorealistic</option>
+              <option value="cinematic">Cinematic</option>
+              <option value="anime">Anime / Manga</option>
+              <option value="fantasy">Fantasy</option>
+              <option value="cyberpunk">Cyberpunk</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="seed-input">Seed <span>(optional)</span></label>
+            <input id="seed-input" type="number" placeholder="Random">
+          </div>
+        </div>
+
+
+        <div class="field">
+          <label for="engine-select">Generation Engine</label>
+          <select id="engine-select">
+            <option value="auto">Auto — Current → Legacy fallback</option>
+            <option value="current">Pollinations Current API</option>
+            <option value="legacy">Pollinations Legacy Image API</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="negative-prompt">Negative prompt <span>(optional)</span></label>
+          <input id="negative-prompt" type="text" placeholder="blurry, distorted, low quality, watermark">
+        </div>
+
+        <button id="generate-btn" class="generate-btn">
+          <span id="btn-text">Generate Image</span>
+          <span id="btn-spinner" class="spinner hidden"></span>
+          <span class="generate-icon">✦</span>
+        </button>
+        <p id="message" class="message"></p>
+      </section>
+
+      <section class="panel preview-panel">
+        <div class="preview-head">
+          <div>
+            <span class="eyebrow">PREVIEW</span>
+            <h2>Your creation</h2>
+          </div>
+          <div class="preview-actions">
+            <button id="fullscreen-btn" class="icon-btn" title="Fullscreen">⛶</button>
+            <button id="copy-prompt-btn" class="icon-btn" title="Copy prompt">⧉</button>
+          </div>
+        </div>
+
+        <div id="image-wrapper" class="image-wrapper">
+          <div id="placeholder" class="placeholder">
+            <div class="placeholder-icon">✦</div>
+            <strong>Your generated image will appear here</strong>
+            <span>Connect an account or add a key, then enter a prompt.</span>
+          </div>
+          <img id="generated-image" class="hidden" alt="Generated AI image">
+        </div>
+
+        <div id="action-buttons" class="action-buttons hidden">
+          <button id="download-btn" class="btn btn-secondary">↓ Download</button>
+          <button id="regenerate-btn" class="btn btn-primary">↻ Regenerate</button>
+        </div>
+
+        <div class="history-head">
+          <strong>Recent generations</strong>
+          <button id="clear-history-btn" class="text-btn">Clear</button>
+        </div>
+        <div id="history" class="history"></div>
+      </section>
+    </main>
+  </div>
+
+  <div id="toast" class="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
